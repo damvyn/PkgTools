@@ -1,4 +1,6 @@
-function Unzip-File {
+function Expand-ZipFile {
+	# Extracts a zip, by default to a folder named after it next to the file. Returns the folder path.
+	[Alias('Unzip-File')]
 	param (
 		[Parameter(Mandatory)][string]$Path,
 		[string]$DestinationPath

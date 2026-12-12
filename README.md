@@ -106,8 +106,8 @@ Get-Arp -Name '*Contoso*'                            # is it installed already, 
 | **Get-UserGroup** | Lists the AD groups a user belongs to. `-username` (default: current user) |
 | **Get-DnsHostByAddress** | Resolves IP addresses to DNS names. `-Address` (pipeline) |
 | **Set-EnUsKeyboard** | Resets the Windows language list to one language. `-LangID` (default `en-US`) |
-| **Zip-File** | Creates a zip from files and folders (folder contents keep relative paths). Returns the zip path. `-SourcePath`, `-ZipPath`, `-CompressionLevel` |
-| **Unzip-File** | Extracts a zip, by default to a folder named after it next to the file. Returns the folder path. `-Path`, `-DestinationPath` |
+| **Compress-ZipFile** (alias `Zip-File`) | Creates a zip from files and folders (folder contents keep relative paths). Returns the zip path. `-SourcePath`, `-ZipPath`, `-CompressionLevel` |
+| **Expand-ZipFile** (alias `Unzip-File`) | Extracts a zip, by default to a folder named after it next to the file. Returns the folder path. `-Path`, `-DestinationPath` |
 | **Reset-CsvTestCase** | Prepares Azure DevOps test-case CSV exports for re-import: clears test-case IDs and optionally sets a new Area Path. `-FilePath` or pipeline, `-AreaPath` |
 | **Show-Tree** | Prints a folder tree in the console, folders first. Uses Unicode box characters in PowerShell 7 and ASCII in 5.1. `-Path` |
 

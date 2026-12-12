@@ -69,7 +69,7 @@ Copyright = '(c) Andrii V. All rights reserved.'
 # NestedModules = @()
 
 # Functions to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no functions to export.
-FunctionsToExport = @('Convert-RegEscapeCodes', 'Convert-RegToGpoXml', 'Convert-RegToScript', 'Convert-ResToScript', 'Convert-ShortcutToScript', 'Format-StructuredText', 'Get-Arp', 'Get-Assoc', 'Get-DnsHostByAddress', 'Get-FileEncoding', 'Get-FileLockProcess', 'Get-MSIProperty', 'Get-Shortcut', 'Get-SpecialFolder', 'Get-StorePackage', 'Get-UserGroup', 'Import-AppGroup', 'Reset-CsvTestCase', 'Set-EnUsKeyboard', 'Set-ShortcutAccess', 'Show-StructuredText', 'Show-Tree', 'Unzip-File', 'Update-ShortcutTarget', 'Zip-File')
+FunctionsToExport = @('Compress-ZipFile', 'Convert-RegEscapeCodes', 'Convert-RegToGpoXml', 'Convert-RegToScript', 'Convert-ResToScript', 'Convert-ShortcutToScript', 'Expand-ZipFile', 'Format-StructuredText', 'Get-Arp', 'Get-Assoc', 'Get-DnsHostByAddress', 'Get-FileEncoding', 'Get-FileLockProcess', 'Get-MSIProperty', 'Get-Shortcut', 'Get-SpecialFolder', 'Get-StorePackage', 'Get-UserGroup', 'Import-AppGroup', 'Reset-CsvTestCase', 'Set-EnUsKeyboard', 'Set-ShortcutAccess', 'Show-StructuredText', 'Show-Tree', 'Update-ShortcutTarget')
 
 # Cmdlets to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no cmdlets to export.
 CmdletsToExport = @()
@@ -78,7 +78,7 @@ CmdletsToExport = @()
 VariablesToExport = @()
 
 # Aliases to export from this module, for best performance, do not use wildcards and do not delete the entry, use an empty array if there are no aliases to export.
-AliasesToExport = @('formatted')
+AliasesToExport = @('formatted', 'Unzip-File', 'Zip-File')
 
 # DSC resources to export from this module
 # DscResourcesToExport = @()

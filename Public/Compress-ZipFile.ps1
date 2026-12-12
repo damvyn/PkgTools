@@ -1,4 +1,6 @@
-function Zip-File {
+function Compress-ZipFile {
+	# Creates a zip from files and folders (folder contents keep their relative paths). Returns the zip path.
+	[Alias('Zip-File')]
 	param (
 		[Parameter(Mandatory)][string[]]$SourcePath,
 		[Parameter(Mandatory)][string]$ZipPath,
