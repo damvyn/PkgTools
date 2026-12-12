@@ -16,14 +16,22 @@ Works in Windows PowerShell 5.1 and PowerShell 7+. Most commands are Windows-onl
 
 ## Installation
 
-```powershell
-# Clone into a folder on $env:PSModulePath ...
-# (Windows PowerShell 5.1 uses ...\Documents\WindowsPowerShell\Modules)
-git clone https://github.com/damvyn/PkgTools.git "$HOME\Documents\PowerShell\Modules\PkgTools"
-Import-Module PkgTools
+Clone the repository and import the module by path:
 
-# ... or import it from anywhere
-Import-Module C:\path\to\PkgTools\PkgTools.psd1
+```powershell
+git clone https://github.com/damvyn/PkgTools.git C:\Tools\PkgTools
+Import-Module C:\Tools\PkgTools\PkgTools.psd1
+```
+
+`Import-Module PkgTools` (by name) works only when the module is in a folder listed in
+`$env:PSModulePath`, in a subfolder named `PkgTools`. To set that up, clone into your user modules
+folder. Build the path with `GetFolderPath`, because Documents may be redirected (for example to OneDrive):
+
+```powershell
+$modules = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PowerShell\Modules'
+# Windows PowerShell 5.1: 'WindowsPowerShell\Modules' instead of 'PowerShell\Modules'
+git clone https://github.com/damvyn/PkgTools.git (Join-Path $modules 'PkgTools')
+Import-Module PkgTools
 ```
 
 Get full help for any command with `Get-Help <Command> -Full`.
@@ -108,7 +116,7 @@ Get-Arp -Name '*Contoso*'                            # is it installed already, 
 | Command | Description |
 |---|---|
 | **Format-StructuredText** | Pretty-prints JSON, XML, HTML or YAML; the language is detected automatically. Keeps values exactly as written (JSON numbers and escapes, YAML comments, quoting and block scalars), never fetches external XML entities. `-InputObject` (pipeline), `-Path`, `-Language`, `-IndentSize`, `-UseTabs`, `-Detailed` |
-| **Show-StructuredText** (alias `formatted`) | Same as `Format-StructuredText`, shown page by page through `more`. |
+| **Show-StructuredText** (alias `formatted`) | Same as `Format-StructuredText`, shown page by page like `more` (Space: next page, Enter: next line, Q: quit). Uses PowerShell's own pager, so non-ASCII text such as Cyrillic displays correctly. |
 
 ## Tests
 

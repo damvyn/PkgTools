@@ -1,11 +1,16 @@
 function Show-StructuredText {
 	<#
 .SYNOPSIS
-    Formats JSON, XML, HTML or YAML text and shows it page by page (Format-StructuredText | more).
+    Formats JSON, XML, HTML or YAML text and shows it page by page, like 'Format-StructuredText | more'.
 
 .DESCRIPTION
-    Takes the same input and parameters as Format-StructuredText and sends the result to
-    'more'. Alias: formatted
+    Takes the same input and parameters as Format-StructuredText and shows the result with
+    Out-Host -Paging: <Space> next page, <Enter> next line, Q quit. Alias: formatted
+
+    Paging is done by PowerShell itself rather than more.com, so non-ASCII text (Cyrillic, CJK,
+    accented letters) is shown correctly: more.com reads its input in the console's legacy code
+    page and garbles anything outside it. Hosts without paging support (e.g. the ISE) get the
+    text without paging.
 
 .EXAMPLE
     (Invoke-WebRequest https://api.github.com/repos/PowerShell/PowerShell).Content | formatted
@@ -48,6 +53,16 @@ function Show-StructuredText {
 		[void]$params.Remove('InputObject')
 		if ($PSCmdlet.ParameterSetName -eq 'Text') { $params['InputObject'] = $collected.ToArray() }
 
-		(Format-StructuredText @params) -split "`n" | more
+		$lines = (Format-StructuredText @params) -split "`n"
+		try {
+			$lines | Out-Host -Paging -ErrorAction Stop
+		}
+		catch {
+			# Q (HaltCommandException) and Ctrl+C (PipelineStoppedException) end paging: don't print the rest
+			if ($_.Exception -is [System.Management.Automation.HaltCommandException] -or
+				$_.Exception -is [System.Management.Automation.PipelineStoppedException]) { return }
+			Write-Verbose "Paging is not available in this host: $($_.Exception.Message)"
+			$lines | Out-Host
+		}
 	}
 }

@@ -254,11 +254,34 @@ Describe 'Show-StructuredText' {
         (Get-Alias formatted).ResolvedCommandName | Should -Be 'Show-StructuredText'
     }
 
-    It 'pipes the formatted lines to more' {
-        Mock -CommandName more -ModuleName PkgTools -MockWith { }
+    It 'pages the formatted lines with Out-Host -Paging' {
+        Mock -CommandName Out-Host -ModuleName PkgTools -MockWith { }
         '{"a":1}' | formatted
         # one call per piped line: '{', '  "a": 1', '}'
-        Should -Invoke -CommandName more -ModuleName PkgTools -Times 3 -Exactly
+        Should -Invoke -CommandName Out-Host -ModuleName PkgTools -Times 3 -Exactly -ParameterFilter { $Paging }
+    }
+
+    It 'keeps non-ASCII text intact (no more.com code-page conversion)' {
+        $script:shown = New-Object System.Collections.Generic.List[string]
+        Mock -CommandName Out-Host -ModuleName PkgTools -MockWith { $script:shown.Add($InputObject) }
+        $uk = [string]::new([char[]](0x0410, 0x043D, 0x0456, 0x043C, 0x0435, 0x0020, 0x0491, 0x0454, 0x0457))   # Ukrainian letters
+        "<div><p>$uk</p></div>" | formatted
+        ($script:shown -join "`n") | Should -BeLike "*$uk*"
+    }
+
+    It 'prints nothing more after the user quits paging with Q' {
+        Mock -CommandName Out-Host -ModuleName PkgTools -ParameterFilter { $Paging } -MockWith { throw [System.Management.Automation.HaltCommandException]::new() }
+        Mock -CommandName Out-Host -ModuleName PkgTools -ParameterFilter { -not $Paging } -MockWith { }
+        { '{"a":1}' | formatted } | Should -Not -Throw
+        Should -Invoke -CommandName Out-Host -ModuleName PkgTools -ParameterFilter { -not $Paging } -Times 0 -Exactly
+    }
+
+    It 'falls back to plain output when the host cannot page' {
+        $script:shown = New-Object System.Collections.Generic.List[string]
+        Mock -CommandName Out-Host -ModuleName PkgTools -ParameterFilter { $Paging } -MockWith { throw [System.NotImplementedException]::new('no paging') }
+        Mock -CommandName Out-Host -ModuleName PkgTools -ParameterFilter { -not $Paging } -MockWith { $script:shown.Add($InputObject) }
+        '{"a":1}' | formatted
+        $script:shown | Should -Be @('{', '  "a": 1', '}')
     }
 }
 
@@ -273,6 +296,7 @@ Describe 'Format-StructuredText with web data' -Tag 'Web' {
             @{ Name = 'example.com'; File = 'example.html'; Language = 'Html'; Url = 'https://example.com/' }
             @{ Name = 'python.org'; File = 'python-org.html'; Language = 'Html'; Url = 'https://www.python.org/' }
             @{ Name = 'Wikipedia article'; File = 'wiki-yaml.html'; Language = 'Html'; Url = 'https://en.wikipedia.org/wiki/YAML' }
+            @{ Name = 'Ukrainian Wikipedia article'; File = 'uk-wiki-yaml.html'; Language = 'Html'; Url = 'https://uk.wikipedia.org/wiki/YAML' }
             @{ Name = 'Kubernetes deployment'; File = 'k8s-deployment.yaml'; Language = 'Yaml'; Url = 'https://raw.githubusercontent.com/kubernetes/website/main/content/en/examples/application/deployment.yaml' }
             @{ Name = 'OpenAPI petstore'; File = 'petstore.yaml'; Language = 'Yaml'; Url = 'https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/_archive_/schemas/v3.0/pass/petstore.yaml' }
             @{ Name = 'GitHub Actions workflow'; File = 'gh-workflow.yml'; Language = 'Yaml'; Url = 'https://raw.githubusercontent.com/actions/starter-workflows/main/ci/dotnet-desktop.yml' }
